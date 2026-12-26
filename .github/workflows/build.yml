@@ -1,0 +1,21 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" >/dev/null || true
+          export PATH="$ANDROID_HOME/build-tools/34.0.0:$PATH"
+          ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar" sh build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XepHinh-apk
+          path: XepHinh.apk
+
